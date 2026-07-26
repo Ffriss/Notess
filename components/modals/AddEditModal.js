@@ -157,13 +157,13 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               className={"sp" + (form.status === "มีอยู่" ? " gh" : "")}
               onClick={() => updateField("status", "มีอยู่")}
             >
-              ✅ มีอยู่
+               มีอยู่
             </div>
             <div
               className={"sp" + (form.status === "ขายไปแล้ว" ? " rs" : "")}
               onClick={() => updateField("status", "ขายไปแล้ว")}
             >
-              🏷️ ขายไปแล้ว
+               ขายไปแล้ว
             </div>
           </div>
 
