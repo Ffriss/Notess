@@ -61,13 +61,13 @@ export default function CalcPanel({
             className={"calc-tab" + (calcTab === "sold" ? " on" : "")}
             onClick={() => onSwitchTab("sold")}
           >
-            🏷️ ขายแล้ว ({monthSold.length})
+             ขายแล้ว ({monthSold.length})
           </button>
           <button
             className={"calc-tab" + (calcTab === "have" ? " on" : "")}
             onClick={() => onSwitchTab("have")}
           >
-            📦 มีอยู่ ({monthHave.length})
+             มีอยู่ ({monthHave.length})
           </button>
         </div>
 

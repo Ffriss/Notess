@@ -4,7 +4,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "THRIFT LEDGER - บันทึกเสื้อมือสอง",
+  title: "Notess - บันทึกเสื้อมือสอง",
   description: "แอปบันทึกซื้อ-ขายเสื้อมือสอง เชื่อมต่อกับ Supabase",
 };
 
