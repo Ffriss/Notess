@@ -10,7 +10,7 @@ export default function Navbar({ page, onChangePage, onOpenAdd }) {
   return (
     <div className="nav">
       <div className="brand">
-        THRIFT LEDGER
+        Notess
         <small>บันทึกเสื้อมือสอง</small>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>

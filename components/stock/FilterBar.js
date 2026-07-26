@@ -25,7 +25,7 @@ export default function FilterBar({
       <input
         className="finput"
         type="text"
-        placeholder="🔍 ค้นหา..."
+        placeholder=""
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
       />
