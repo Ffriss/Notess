@@ -4,19 +4,24 @@
 // เมื่อคลิกที่แถว จะเรียก onClick (parent จะเปิดหน้าต่างรายละเอียดให้)
 
 import { thb } from "../../lib/helpers";
+import { safeImg } from "../../lib/useShirts";
 
 export default function StockRow({ item, onClick }) {
   const profit = (item.sell || 0) - (item.cost || 0);
   const isSold = item.status === "ขายไปแล้ว";
 
   return (
-    <div className={"srow" + (isSold ? " sold" : "")} onClick={onClick}>
+    <div
+      className={"srow" + (isSold ? " sold" : "")}
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onClick())}
+    >
       <div className="sthumb">
-        {item.img ? (
+        {safeImg(item.img) && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.img} alt={item.name} />
-        ) : (
-          <div style={{ fontSize: 26, opacity: 0.25 }}>👕</div>
+          <img src={safeImg(item.img)} alt={item.name} />
         )}
       </div>
 
@@ -49,7 +54,6 @@ export default function StockRow({ item, onClick }) {
       </div>
 
       <div className="sdot-wrap">
-        <div className={"sdot" + (isSold ? " s" : "")}></div>
         <div className="sdotl">{isSold ? "ขายแล้ว" : "มีอยู่"}</div>
       </div>
     </div>

@@ -27,7 +27,7 @@ export default function CalcPanel({
   return (
     <div className="calc-panel">
       <div className="calc-head">
-        <span>🧮 คำนวณกำไรที่เลือก</span>
+        <span>คำนวณกำไรที่เลือก</span>
         <div className="calc-head-right">
           <button className="sel-all-btn" onClick={() => onSelectAll(list)}>
             เลือกทั้งหมด
@@ -41,7 +41,7 @@ export default function CalcPanel({
       <div className="calc-body">
         <div className="calc-result-row">
           <div className={"cr" + (isSold ? " r" : "")}>
-            <div className="cr-v" style={{ color: isSold ? "var(--r)" : "var(--a)" }}>
+            <div className="cr-v">
               {thb(selectedCost)}
             </div>
             <div className="cr-l">{isSold ? "ทุนที่เลือก" : "ทุนค้างสต็อก"}</div>
@@ -61,13 +61,13 @@ export default function CalcPanel({
             className={"calc-tab" + (calcTab === "sold" ? " on" : "")}
             onClick={() => onSwitchTab("sold")}
           >
-             ขายแล้ว ({monthSold.length})
+            ขายแล้ว ({monthSold.length})
           </button>
           <button
             className={"calc-tab" + (calcTab === "have" ? " on" : "")}
             onClick={() => onSwitchTab("have")}
           >
-             มีอยู่ ({monthHave.length})
+            มีอยู่ ({monthHave.length})
           </button>
         </div>
 

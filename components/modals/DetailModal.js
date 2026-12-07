@@ -5,6 +5,7 @@
 "use client";
 
 import { thb, fmtDate } from "../../lib/helpers";
+import { safeImg } from "../../lib/useShirts";
 
 export default function DetailModal({ isOpen, item, onClose, onEdit, onDelete, onToggleStatus }) {
   if (!isOpen || !item) return null;
@@ -26,7 +27,7 @@ export default function DetailModal({ isOpen, item, onClose, onEdit, onDelete, o
   }
 
   function handleDelete() {
-    if (confirm("ลบรายการนี้?")) {
+    if (confirm("ลบรายการนี้? ลบแล้วกู้คืนไม่ได้")) {
       onDelete(item.id);
       onClose();
     }
@@ -39,16 +40,14 @@ export default function DetailModal({ isOpen, item, onClose, onEdit, onDelete, o
         <div className="shh">
           <span className="sht">รายละเอียด</span>
           <button className="xbtn" onClick={onClose}>
-            ✕
+            ปิด
           </button>
         </div>
 
         <div className="dimg">
-          {item.img ? (
+          {safeImg(item.img) && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.img} alt={item.name} />
-          ) : (
-            <div className="dnop">👕</div>
+            <img src={safeImg(item.img)} alt={item.name} />
           )}
         </div>
 
@@ -84,20 +83,20 @@ export default function DetailModal({ isOpen, item, onClose, onEdit, onDelete, o
             ))}
           </div>
 
-          {item.notes && <div className="dnotes">📝 {item.notes}</div>}
+          {item.notes && <div className="dnotes">{item.notes}</div>}
 
           <div className="dacts">
             <button className="dbtn" onClick={() => onEdit(item)}>
-              ✏️ แก้ไข
+              แก้ไข
             </button>
             <button className="dbtn del" onClick={handleDelete}>
-              🗑️ ลบ
+              ลบ
             </button>
             <button
               className={"dbtn tog" + (item.status === "มีอยู่" ? " ts" : "")}
               onClick={() => onToggleStatus(item.id)}
             >
-              {item.status === "มีอยู่" ? '🏷️ เปลี่ยนเป็น "ขายไปแล้ว"' : '✅ เปลี่ยนเป็น "มีอยู่"'}
+              {item.status === "มีอยู่" ? 'เปลี่ยนเป็น "ขายไปแล้ว"' : 'เปลี่ยนเป็น "มีอยู่"'}
             </button>
           </div>
         </div>

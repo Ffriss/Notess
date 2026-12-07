@@ -9,10 +9,8 @@ export default function StockList({ items, onSelectItem }) {
   if (items.length === 0) {
     return (
       <div className="empty">
-        <div className="ei">👕</div>
         ยังไม่มีรายการ
-        <br />
-        <small>กด &quot;+ เพิ่ม&quot; เพื่อเริ่มต้น</small>
+        <small>กด &quot;เพิ่มรายการ&quot; ที่แถบด้านบนเพื่อเริ่มต้น</small>
       </div>
     );
   }
