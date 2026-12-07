@@ -14,6 +14,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
+import Icon from "./Icon";
 
 const MIN_PASSWORD = 8;
 const MAX_ATTEMPTS = 5;
@@ -112,59 +113,63 @@ export default function LoginPage() {
   return (
     <div className="auth-wrap">
       <form className="auth-card" onSubmit={handleSubmit} noValidate>
-        <div className="auth-brand">Notess</div>
-        <div className="auth-sub">
-          {isSignup ? "สร้างบัญชีใหม่" : "บันทึกซื้อขายเสื้อมือสอง"}
+        <div className="auth-mark">
+          <Icon name="shirt" size={26} />
         </div>
+        <div className="auth-brand">Notess</div>
+        <div className="auth-sub">{isSignup ? "สร้างบัญชีใหม่" : "บันทึกซื้อขายเสื้อมือสอง"}</div>
 
         <div className="fg">
           <label htmlFor="auth-email">อีเมล</label>
-          <input
-            id="auth-email"
-            type="email"
-            autoComplete="email"
-            maxLength={254}
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <div className="input-ic">
+            <Icon name="mail" size={17} />
+            <input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
         </div>
 
         <div className="fg">
           <label htmlFor="auth-pass">รหัสผ่าน</label>
-          <input
-            id="auth-pass"
-            type="password"
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            minLength={MIN_PASSWORD}
-            maxLength={72}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          {isSignup && (
-            <div className="hint">อย่างน้อย {MIN_PASSWORD} ตัวอักษร</div>
-          )}
+          <div className="input-ic">
+            <Icon name="lock" size={17} />
+            <input
+              id="auth-pass"
+              type="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              minLength={MIN_PASSWORD}
+              maxLength={72}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          {isSignup && <div className="hint">อย่างน้อย {MIN_PASSWORD} ตัวอักษร</div>}
         </div>
 
         {isSignup && (
           <div className="fg">
             <label htmlFor="auth-pass2">ยืนยันรหัสผ่าน</label>
-            <input
-              id="auth-pass2"
-              type="password"
-              autoComplete="new-password"
-              maxLength={72}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              required
-            />
-            {confirm && password !== confirm && (
-              <div className="hint" style={{ color: "var(--r)" }}>
-                ยังไม่ตรงกับช่องรหัสผ่าน
-              </div>
-            )}
+            <div className="input-ic">
+              <Icon name="lock" size={17} />
+              <input
+                id="auth-pass2"
+                type="password"
+                autoComplete="new-password"
+                maxLength={72}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+              />
+            </div>
+            {confirm && password !== confirm && <div className="hint err">ยังไม่ตรงกับช่องรหัสผ่าน</div>}
           </div>
         )}
 
@@ -183,10 +188,10 @@ export default function LoginPage() {
           {lockLeft > 0
             ? `ลองใหม่ใน ${lockLeft} วินาที`
             : busy
-            ? "กำลังดำเนินการ…"
-            : isSignup
-            ? "สมัครสมาชิก"
-            : "เข้าสู่ระบบ"}
+              ? "กำลังดำเนินการ…"
+              : isSignup
+                ? "สมัครสมาชิก"
+                : "เข้าสู่ระบบ"}
         </button>
 
         <div className="auth-switch">
@@ -212,8 +217,22 @@ function friendlySigninError(error) {
 }
 
 function friendlySignupError(error) {
-  if (error.status === 429) return "ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่";
-  if (/weak|pwned|leaked/i.test(error.message)) return "รหัสผ่านนี้คาดเดาง่ายหรือเคยรั่วไหล ใช้รหัสอื่น";
-  if (/password/i.test(error.message)) return "รหัสผ่านไม่ผ่านเงื่อนไข ลองตั้งให้ยาวและซับซ้อนขึ้น";
+  // เก็บสาเหตุจริงไว้ใน console ของ browser (กด F12) เผื่อต้องหาสาเหตุเพิ่ม
+  console.error("signup error:", error.status, error.code, error.message);
+  const msg = error.message || "";
+  const code = error.code || "";
+
+  // อีเมลระบบของ Supabase (ตัวฟรีที่ยังไม่ได้ตั้ง SMTP เอง) ส่งได้ไม่กี่ฉบับต่อชั่วโมง
+  if (error.status === 429 || code === "over_email_send_rate_limit" || /rate limit/i.test(msg))
+    return "ส่งอีเมลยืนยันเกินโควตาต่อชั่วโมงของ Supabase แล้ว รอประมาณ 1 ชั่วโมงแล้วลองใหม่";
+  // ตัวฟรีของ Supabase ส่งอีเมลได้เฉพาะอีเมลของสมาชิกทีมในโปรเจกต์เท่านั้น
+  if (code === "email_address_not_authorized" || /not authorized/i.test(msg))
+    return "Supabase ยังส่งอีเมลไปที่อีเมลนี้ไม่ได้ ต้องตั้งค่า SMTP ของตัวเองก่อน หรือใช้อีเมลที่ใช้ล็อกอิน Supabase";
+  if (code === "email_address_invalid" || /email.*invalid|invalid.*email/i.test(msg))
+    return "Supabase ไม่รับอีเมลนี้ ลองใช้อีเมลจริงที่รับเมลได้";
+  if (code === "signup_disabled" || /signups? not allowed/i.test(msg)) return "ปิดรับสมัครสมาชิกอยู่";
+  if (code === "weak_password" || /weak|pwned|leaked/i.test(msg))
+    return "รหัสผ่านนี้คาดเดาง่ายหรือเคยรั่วไหล ใช้รหัสอื่น";
+  if (/password/i.test(msg)) return "รหัสผ่านไม่ผ่านเงื่อนไข ลองตั้งให้ยาวและซับซ้อนขึ้น";
   return "สมัครไม่สำเร็จ ลองใหม่อีกครั้ง";
 }

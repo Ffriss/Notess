@@ -4,12 +4,12 @@
 //
 // ฟอนต์โหลดผ่าน next/font: Next.js จะดาวน์โหลดฟอนต์มาเก็บไว้ในเว็บเราเองตอน build
 // ผู้ใช้จึงไม่ต้องโหลดจาก Google โดยตรง (เร็วกว่า และไม่ต้องเปิด CSP ให้โดเมนภายนอก)
-import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { Anuphan } from "next/font/google";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_Thai({
+const anuphan = Anuphan({
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-main",
 });
@@ -19,9 +19,16 @@ export const metadata = {
   description: "แอปบันทึกซื้อ-ขายเสื้อมือสอง",
 };
 
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#171A21" },
+  ],
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="th" className={plex.variable}>
+    <html lang="th" className={anuphan.variable}>
       <body>{children}</body>
     </html>
   );

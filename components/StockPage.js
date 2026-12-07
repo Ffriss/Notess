@@ -2,8 +2,8 @@
 //
 // หน้า "สต็อก" ทั้งหน้า ประกอบด้วย 3 ส่วน:
 // 1. StockSummary   - การ์ดสรุปตัวเลข
-// 2. FilterBar       - ช่องค้นหา/กรอง/เรียงลำดับ (รวมกรองแบรนด์)
-// 3. StockList       - รายการเสื้อ
+// 2. FilterBar       - ปุ่มเลือกสถานะ, แผงกรองแบรนด์/เรียงลำดับ, ช่องค้นหา
+// 3. StockList       - ตารางรูปเสื้อ
 //
 // component นี้เป็นคนเก็บ "state ของตัวกรอง" ไว้เอง (query, status, brand, sort)
 // แล้วคำนวณรายการที่กรอง+เรียงแล้วส่งต่อให้ StockList แสดงผล
@@ -27,6 +27,18 @@ export default function StockPage({ items, onSelectItem }) {
     const set = new Set(items.map((x) => x.brand).filter(Boolean));
     return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
   }, [items]);
+
+  // จำนวนต่อสถานะ สำหรับแสดงบนปุ่มเลือกสถานะ
+  const counts = useMemo(
+    () => ({
+      "": items.length,
+      "มีอยู่": items.filter((x) => x.status === "มีอยู่").length,
+      "ขายไปแล้ว": items.filter((x) => x.status === "ขายไปแล้ว").length,
+    }),
+    [items]
+  );
+
+  const isFiltered = query !== "" || status !== "" || brand !== "";
 
   // กรอง + เรียงลำดับรายการตามตัวกรองที่เลือกไว้
   const filteredItems = useMemo(() => {
@@ -55,7 +67,7 @@ export default function StockPage({ items, onSelectItem }) {
   }, [items, query, status, brand, sort]);
 
   return (
-    <div className="page on">
+    <main className="page">
       <StockSummary items={items} />
 
       <FilterBar
@@ -63,6 +75,7 @@ export default function StockPage({ items, onSelectItem }) {
         onQueryChange={setQuery}
         status={status}
         onStatusChange={setStatus}
+        counts={counts}
         brand={brand}
         onBrandChange={setBrand}
         brandOptions={brandOptions}
@@ -70,7 +83,7 @@ export default function StockPage({ items, onSelectItem }) {
         onSortChange={setSort}
       />
 
-      <StockList items={filteredItems} onSelectItem={onSelectItem} />
-    </div>
+      <StockList items={filteredItems} onSelectItem={onSelectItem} isFiltered={isFiltered} />
+    </main>
   );
 }
