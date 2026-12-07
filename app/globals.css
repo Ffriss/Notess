@@ -293,3 +293,30 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ===== จอใหญ่ (คอม): ขยายทุกอย่างให้สมส่วน การ์ดเสื้อแถวละ 4 ===== */
+@media(min-width:1024px){
+  body{font-size:16px}
+  .nav-top,.nav-seg,.page,.banner-err{max-width:1320px}
+  .nav-top{padding:16px 24px}
+  .brand{font-size:21px}
+  .seg button{height:40px;font-size:15px;padding:0 22px}
+  .btn-primary{height:44px;font-size:15px;padding:0 20px}
+  .icon-btn{width:44px;height:44px}
+  .page{padding:28px 24px 60px}
+  .summary{gap:16px;margin-bottom:20px}
+  .sum-item{padding:20px 22px}
+  .sum-item .k{font-size:14px}
+  .sum-item .v{font-size:28px}
+  .sum-profit .k{font-size:15px}
+  .sum-profit .v{font-size:38px}
+  .filter-row{margin-bottom:20px}
+  .chip{height:42px;padding:0 18px;font-size:15px}
+  .chip .count{font-size:13px}
+  .search input{height:46px;font-size:15px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+  .tile-body{padding:14px 16px 16px}
+  .tile-name{font-size:17px}
+  .tile-sub{font-size:14px}
+  .ptag{font-size:15px;top:12px;left:12px;padding:4px 12px 4px 19px}
+}
