@@ -1,91 +1,107 @@
-# Notes — บันทึกเสื้อ(Next.js + Supabase)
+# Notess — บันทึกซื้อขายเสื้อมือสอง (Next.js + Supabase)
 
+เว็บแอปจดสต็อกเสื้อมือสอง: บันทึกราคาทุน ราคาขาย รูปเสื้อ และดูสรุปกำไรรายเดือน
+ต้องล็อกอินก่อนใช้งาน แต่ละบัญชีเห็นเฉพาะข้อมูลของตัวเอง
+
+- **หน้าสต็อก** — การ์ดรูปเสื้อพร้อมป้ายราคา, สรุปกำไร/ทุนค้าง, ค้นหา, กรองตามสถานะ/แบรนด์, เรียงลำดับ
+- **หน้ารายงาน** — เลือกเดือน, สรุปยอดขายและกำไร, กราฟกำไร 12 เดือน, ตัวคำนวณกำไรจากรายการที่เลือก
+- **ระบบบัญชี** — สมัคร/เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน (Supabase Auth)
+
+## เทคโนโลยี
+
+| ส่วน | ใช้อะไร |
+|---|---|
+| Frontend | Next.js 16 (App Router, Turbopack), React 19 |
+| Backend / ฐานข้อมูล | Supabase (Postgres + Auth + Row Level Security) |
+| Deploy | Vercel |
+| ฟอนต์ / ไอคอน | Anuphan ผ่าน `next/font` (โหลดจากเว็บตัวเอง), ไอคอนเส้นจากชุด Lucide เขียนเป็น SVG ในโค้ด |
 
 ## โครงสร้างโปรเจกต์
 
 ```
 Notes/
 ├─ app/
-│  ├─ layout.js          ← โครงหลักของทุกหน้า
-│  ├─ page.js             ← หน้าแรก ตัวประสานทุก component เข้าด้วยกัน
-│  └─ globals.css         ← CSS ทั้งหมดของแอป
+│  ├─ layout.js            ← โครงหลักของทุกหน้า + ฟอนต์
+│  ├─ page.js              ← หน้าแรก: ยังไม่ล็อกอินแสดงหน้า login, ล็อกอินแล้วแสดงแอป
+│  └─ globals.css          ← CSS ทั้งหมดของแอป (สี, layout มือถือ/คอม)
 ├─ components/
-│  ├─ Navbar.js
-│  ├─ StockPage.js        ← หน้า "สต็อก"
-│  ├─ ReportPage.js       ← หน้า "รายงาน"
-│  ├─ stock/               ← component ย่อยของหน้าสต็อก
-│  │  ├─ StockSummary.js
-│  │  ├─ FilterBar.js      ← ค้นหา + กรองสถานะ + กรองแบรนด์ + เรียงลำดับ
-│  │  ├─ StockList.js
-│  │  └─ StockRow.js
-│  ├─ report/               ← component ย่อยของหน้ารายงาน
-│  │  ├─ ReportSummary.js
+│  ├─ LoginPage.js         ← หน้าเข้าสู่ระบบ / สมัครสมาชิก
+│  ├─ Navbar.js            ← แถบบน: สลับหน้า, ปุ่มเพิ่มรายการ, ออกจากระบบ
+│  ├─ Icon.js              ← ไอคอน SVG ทั้งหมดของแอป
+│  ├─ StockPage.js         ← หน้า "สต็อก"
+│  ├─ ReportPage.js        ← หน้า "รายงาน"
+│  ├─ stock/
+│  │  ├─ StockSummary.js   ← การ์ดสรุปกำไร / ในมือ / ขายแล้ว / ทุนค้าง
+│  │  ├─ FilterBar.js      ← ปุ่มสถานะ + ค้นหา + กรองแบรนด์ + เรียงลำดับ
+│  │  ├─ StockList.js      ← ตารางการ์ดเสื้อ
+│  │  └─ StockRow.js       ← การ์ดเสื้อ 1 ตัว
+│  ├─ report/
 │  │  ├─ MonthPicker.js
 │  │  ├─ MonthSummary.js
+│  │  ├─ BarChart.js
 │  │  ├─ CalcPanel.js
-│  │  ├─ CalcItem.js
-│  │  └─ BarChart.js
+│  │  └─ CalcItem.js
 │  └─ modals/
-│     ├─ AddEditModal.js   ← ฟอร์มเพิ่ม/แก้ไขเสื้อ
-│     └─ DetailModal.js     ← หน้าต่างรายละเอียด
+│     ├─ AddEditModal.js   ← ฟอร์มเพิ่ม/แก้ไขเสื้อ (ย่อรูปก่อนบันทึก)
+│     └─ DetailModal.js    ← หน้าต่างรายละเอียด
 ├─ lib/
 │  ├─ supabaseClient.js    ← เชื่อมต่อ Supabase
-│  ├─ useShirts.js          ← custom hook: โหลด/เพิ่ม/แก้/ลบข้อมูล
-│  ├─ helpers.js             ← ฟังก์ชันช่วยเหลือทั่วไป (แปลงเงิน, วันที่)
-│  └─ reportUtils.js         ← จัดกลุ่มข้อมูลตามเดือนสำหรับหน้ารายงาน
+│  ├─ useAuth.js           ← hook สถานะการล็อกอิน
+│  ├─ useShirts.js         ← hook โหลด/เพิ่ม/แก้/ลบข้อมูล + ตรวจข้อมูลก่อนส่ง
+│  ├─ helpers.js           ← แปลงเงิน, วันที่
+│  └─ reportUtils.js       ← จัดกลุ่มข้อมูลตามเดือน
 ├─ supabase/
-│  └─ schema.sql             ← SQL สร้างตาราง + สิทธิ์การเข้าถึง
+│  ├─ schema.sql                      ← ติดตั้งใหม่: ตาราง + สิทธิ์แยกตามบัญชี
+│  └─ migrations/001_auth_per_user.sql ← อัปเกรดฐานข้อมูลเวอร์ชันเก่า (ไม่มี login)
+├─ next.config.js          ← security headers
 └─ package.json
 ```
 
-## ขั้นตอนที่ 1: ตั้งค่า Supabase (backend)
+## ขั้นตอนที่ 1: ตั้งค่า Supabase
 
-1. สมัคร/เข้าสู่ระบบที่ [supabase.com](https://supabase.com) แล้วกด **New Project**
-2. รอสร้างโปรเจกต์เสร็จ แล้วไปที่เมนู **SQL Editor** ทางซ้าย
-3. เปิดไฟล์ `supabase/schema.sql` ในโปรเจกต์นี้ คัดลอกทั้งหมด แล้ววางรันใน SQL Editor
-   (จะได้ตาราง `shirts` พร้อมสิทธิ์การเข้าถึงข้อมูล)
-4. ไปที่ **Project Settings → API** แล้วคัดลอก 2 ค่านี้เก็บไว้:
-   - **Project URL**
-   - **anon public key**
+1. สมัคร/เข้าสู่ระบบที่ [supabase.com](https://supabase.com/) แล้วกด **New Project**
+2. ไปที่ **SQL Editor** แล้วรันไฟล์ตามกรณี
+   - **โปรเจกต์ใหม่:** คัดลอก `supabase/schema.sql` ทั้งไฟล์ไปรัน
+   - **มีฐานข้อมูลเวอร์ชันเก่าอยู่แล้ว (ยังไม่มีระบบ login):** สมัครบัญชีผ่านหน้าเว็บก่อน แล้วแก้ `YOUR_EMAIL_HERE` ใน `supabase/migrations/001_auth_per_user.sql` เป็นอีเมลของคุณ แล้วรันทั้งไฟล์ ข้อมูลเดิมทั้งหมดจะกลายเป็นของบัญชีนั้น (ไฟล์นี้รันซ้ำได้) **อย่า commit ไฟล์นี้หลังใส่อีเมลแล้ว**
+3. ไปที่ **Authentication** แล้วตั้งค่า
+   - **Sign In / Providers → Email:** Minimum password length = 8 (ให้ตรงกับในแอป)
+   - **URL Configuration → Site URL:** ใส่โดเมนเว็บจริง เช่น `https://xxx.vercel.app` (ลิงก์ยืนยันอีเมลจะพากลับมาที่นี่)
+   - ถ้าใช้คนเดียว: สร้างบัญชีที่ **Users → Add user** (ติ๊ก Auto Confirm User) แล้วปิด **Allow new users to sign up**
+4. ไปที่ **Project Settings → API** แล้วคัดลอก **Project URL** และ **anon public key**
 
----
+> Supabase ตัวฟรีส่งอีเมลยืนยันได้ไม่กี่ฉบับต่อชั่วโมง ถ้าสมัครแล้วขึ้นว่าเกินโควตา ให้รอประมาณ 1 ชั่วโมง หรือสร้างบัญชีผ่าน Dashboard ตามข้อ 3
 
-## ขั้นตอนที่ 2: รันโปรเจกต์บนเครื่องตัวเอง (ไม่บังคับ แต่แนะนำให้ลองก่อน deploy)
+## ขั้นตอนที่ 2: รันบนเครื่องตัวเอง
 
-ต้องมี [Node.js](https://nodejs.org) เวอร์ชัน 18 ขึ้นไปติดตั้งไว้ก่อน
+ต้องมี [Node.js](https://nodejs.org/) **20.9 ขึ้นไป**
 
 ```bash
 # 1. ติดตั้ง dependencies
 npm install
 
-# 2. สร้างไฟล์ .env.local
-ใส่ URL และ anon key ที่คัดลอกไว้จากขั้นตอนที่ 1
+# 2. สร้างไฟล์ .env.local แล้วใส่ 2 บรรทัดนี้
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=ใส่_anon_key
 
 # 3. รันเซิร์ฟเวอร์สำหรับพัฒนา
 npm run dev
 ```
 
-เปิดเบราว์เซอร์ไปที่ `http://localhost:3000` ควรเห็นแอปทำงานและดึงข้อมูลจาก Supabase ได้แล้ว
+เปิด `http://localhost:3000` จะเจอหน้าเข้าสู่ระบบ
 
----
+## ขั้นตอนที่ 3: Deploy บน Vercel
 
-## ขั้นตอนที่ 3: Deploy frontend บน Vercel
+1. push โปรเจกต์ขึ้น GitHub (`.env.local` อยู่ใน `.gitignore` แล้ว จะไม่ถูกอัปโหลด)
+2. ที่ [vercel.com](https://vercel.com/) กด **Add New → Project** แล้วเลือก repo
+3. ในส่วน **Environment Variables** ใส่ `NEXT_PUBLIC_SUPABASE_URL` และ `NEXT_PUBLIC_SUPABASE_ANON_KEY` (หรือกด **Import .env** แล้วเลือก `.env.local`)
+4. กด **Deploy** แล้วเอาโดเมนที่ได้ไปใส่เป็น Site URL ใน Supabase
 
-1. อัปโหลดโปรเจกต์นี้ขึ้น GitHub (สร้าง repo ใหม่ แล้ว push โค้ดทั้งหมดขึ้นไป —
-   ไฟล์ `.env.local` จะไม่ถูกอัปโหลดเพราะอยู่ใน `.gitignore` แล้ว ปลอดภัย)
-2. ไปที่ [vercel.com](https://vercel.com) เข้าสู่ระบบด้วยบัญชี GitHub
-3. กด **Add New → Project** แล้วเลือก repo ที่เพิ่ง push ขึ้นไป
-4. ในหน้า **Configure Project** เปิดส่วน **Environment Variables** แล้วใส่:
-   - `NEXT_PUBLIC_SUPABASE_URL` = ค่า Project URL จากขั้นตอนที่ 1
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = ค่า anon public key จากขั้นตอนที่ 1
-5. กด **Deploy** รอสักครู่ Vercel จะ build และให้ลิงก์เว็บมาใช้งานได้ทันที
+ทุกครั้งที่ push เข้า `main` Vercel จะ deploy ใหม่ให้อัตโนมัติ ส่วน branch อื่นจะได้ลิงก์ Preview แยก
 
-จากนี้ทุกครั้งที่ push โค้ดใหม่ขึ้น GitHub, Vercel จะ deploy เวอร์ชันใหม่ให้อัตโนมัติ
+## ความปลอดภัย
 
----
-
-## หมายเหตุเรื่องความปลอดภัย
-
-`schema.sql` เปิดให้ **ใครก็ตามที่รู้ URL เว็บ** เพิ่ม/แก้/ลบข้อมูลได้ทุกคน (ไม่มีระบบ
-login) ซึ่งเหมาะกับการใช้คนเดียวหรือใช้ในกลุ่มที่ไว้ใจกัน ถ้าต้องการให้ปลอดภัยขึ้น
-(เช่นต้อง login ก่อนถึงจะแก้ข้อมูลได้) สามารถเพิ่มระบบ **Supabase Auth** ในภายหลังได้
+- **Row Level Security** — ตาราง `shirts` อ่าน/เพิ่ม/แก้/ลบได้เฉพาะแถวที่ `user_id` ตรงกับคนที่ล็อกอิน คนไม่ล็อกอินเข้าถึงไม่ได้เลย
+- **ตรวจข้อมูลสองชั้น** — แอปตรวจความยาวข้อความ ตัวเลข และชนิดรูปก่อนส่ง และฐานข้อมูลมี check constraint ซ้ำอีกชั้น (รูปต้องเป็น JPEG/PNG/WebP ไม่เกิน ~1.5MB)
+- **การล็อกอิน** — ข้อความ error ไม่บอกว่าอีเมลมีอยู่หรือไม่, รหัสผ่านอย่างน้อย 8 ตัว, ล็อกปุ่มชั่วคราวเมื่อกรอกผิด 5 ครั้ง (ด่านหลักคือ rate limit ของ Supabase)
+- **Security headers** (`next.config.js`) — CSP ให้เชื่อมต่อได้เฉพาะ Supabase ของเรา, กันการฝังหน้าใน iframe, HSTS และอื่นๆ
+- ใช้เฉพาะ **anon key** ในแอป ห้ามใส่ `service_role` key ใน `.env.local` หรือ Vercel เด็ดขาด
