@@ -1,37 +1,47 @@
 // components/stock/StockSummary.js
 //
-// การ์ดสรุปตัวเลข 4 ใบด้านบนของหน้า "สต็อก"
-// รับ items (รายการเสื้อทั้งหมด) มาแล้วคำนวณผลรวมเอง
+// ตัวเลขสรุปด้านบนของหน้า "สต็อก": กำไรรวม / ยังอยู่ในมือ / ขายแล้ว / ทุนค้าง
+// - มือถือ: การ์ดเดียว กำไรรวมตัวใหญ่ด้านบน อีก 3 ตัวเรียงแถวล่าง
+// - จอคอม:  แยกเป็น 4 ช่องเรียงแถวเดียว (จัดด้วย CSS ใน globals.css)
+// กำไรเป็นสีเขียว, ขาดทุนเป็นสีแดง, ศูนย์เป็นสีปกติ
 
 import { thb } from "../../lib/helpers";
+import Icon from "../Icon";
 
 export default function StockSummary({ items }) {
-  const totalCost = items.reduce((sum, x) => sum + (x.cost || 0), 0);
   const soldItems = items.filter((x) => x.status === "ขายไปแล้ว");
-  const totalProfit = soldItems.reduce(
-    (sum, x) => sum + ((x.sell || 0) - (x.cost || 0)),
-    0
-  );
-  const haveCount = items.filter((x) => x.status === "มีอยู่").length;
+  const haveItems = items.filter((x) => x.status === "มีอยู่");
+  const totalProfit = soldItems.reduce((sum, x) => sum + ((x.sell || 0) - (x.cost || 0)), 0);
+  const stockCost = haveItems.reduce((sum, x) => sum + (x.cost || 0), 0);
+  const tone = totalProfit > 0 ? " pos" : totalProfit < 0 ? " neg" : "";
 
   return (
-    <div className="sum-grid">
-      <div className="sc b">
-        <div className="sv">{items.length}</div>
-        <div className="sl">ทั้งหมด (ตัว)</div>
+    <section className="summary" aria-label="สรุปภาพรวม">
+      <div className="sum-item sum-profit">
+        <div className="k">กำไรรวม</div>
+        <div className={"v num" + tone}>{thb(totalProfit)}</div>
       </div>
-      <div className="sc">
-        <div className="sv">{thb(totalCost)}</div>
-        <div className="sl">ทุนรวม</div>
+      <div className="sum-item">
+        <div className="k">
+          <Icon name="shirt" size={14} />
+          ยังอยู่ในมือ
+        </div>
+        <div className="v num">{haveItems.length} ตัว</div>
       </div>
-      <div className="sc g">
-        <div className="sv">{thb(totalProfit)}</div>
-        <div className="sl">กำไรรวม</div>
+      <div className="sum-item">
+        <div className="k">
+          <Icon name="check" size={14} />
+          ขายแล้ว
+        </div>
+        <div className="v num">{soldItems.length} ตัว</div>
       </div>
-      <div className="sc">
-        <div className="sv">{haveCount}</div>
-        <div className="sl">ยังอยู่ในมือ</div>
+      <div className="sum-item">
+        <div className="k">
+          <Icon name="wallet" size={14} />
+          ทุนค้าง
+        </div>
+        <div className="v num">{thb(stockCost)}</div>
       </div>
-    </div>
+    </section>
   );
 }

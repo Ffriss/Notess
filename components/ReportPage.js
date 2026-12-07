@@ -1,11 +1,10 @@
 // components/ReportPage.js
 //
 // หน้า "รายงาน" ทั้งหน้า ประกอบด้วย:
-// 1. ReportSummary - สรุปยอดรวมทุกช่วงเวลา
-// 2. MonthPicker    - เลือกดูเฉพาะเดือน
-// 3. MonthSummary   - สรุปยอดของเดือนที่เลือก
-// 4. CalcPanel       - เครื่องคำนวณกำไรจากรายการที่ติ๊กเลือก
-// 5. BarChart        - กราฟแท่งรายเดือน
+// 1. MonthPicker  - ปุ่มแตะเลือก "ทุกเดือน" หรือเดือนเดียว
+// 2. MonthSummary - สรุปยอดของช่วงที่เลือก
+// 3. BarChart     - กราฟกำไรรายเดือน
+// 4. CalcPanel    - เครื่องคำนวณกำไรจากรายการที่ติ๊กเลือก (พับเก็บได้)
 //
 // component นี้เก็บ state 3 อย่าง: เดือนที่เลือก, แท็บของ CalcPanel, และ
 // รายการที่ถูกติ๊กเลือกอยู่ (selected)
@@ -14,7 +13,6 @@
 
 import { useState, useMemo } from "react";
 import { getMonthLists } from "../lib/reportUtils";
-import ReportSummary from "./report/ReportSummary";
 import MonthPicker from "./report/MonthPicker";
 import MonthSummary from "./report/MonthSummary";
 import CalcPanel from "./report/CalcPanel";
@@ -25,7 +23,7 @@ export default function ReportPage({ items }) {
   const [calcTab, setCalcTab] = useState("sold");
   const [selected, setSelected] = useState(new Set());
 
-  const { sold, byMonthSold, monthSold, monthHave } = useMemo(
+  const { byMonthSold, monthSold, monthHave } = useMemo(
     () => getMonthLists(items, selectedMonth),
     [items, selectedMonth]
   );
@@ -70,16 +68,20 @@ export default function ReportPage({ items }) {
   }
 
   return (
-    <div className="page on">
-      <ReportSummary sold={sold} />
-
+    <main className="page">
       <MonthPicker
         months={months}
         selectedMonth={selectedMonth}
         onSelectMonth={handleSelectMonth}
       />
 
-      <MonthSummary monthSold={monthSold} monthHave={monthHave} />
+      <MonthSummary monthSold={monthSold} monthHave={monthHave} isAll={selectedMonth === "all"} />
+
+      <BarChart
+        byMonthSold={byMonthSold}
+        selectedMonth={selectedMonth}
+        onSelectMonth={handleSelectMonth}
+      />
 
       <CalcPanel
         monthSold={monthSold}
@@ -92,11 +94,6 @@ export default function ReportPage({ items }) {
         onClearSelect={handleClearSelect}
       />
 
-      <BarChart
-        byMonthSold={byMonthSold}
-        selectedMonth={selectedMonth}
-        onSelectMonth={handleSelectMonth}
-      />
-    </div>
+    </main>
   );
 }

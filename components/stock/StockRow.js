@@ -1,61 +1,44 @@
 // components/stock/StockRow.js
 //
-// แถวเดียวของรายการเสื้อในหน้าสต็อก แสดงรูป, ชื่อ, ทุน/กำไร, สถานะ
-// เมื่อคลิกที่แถว จะเรียก onClick (parent จะเปิดหน้าต่างรายละเอียดให้)
+// การ์ดเสื้อ 1 ตัวในตารางรูป: รูป + ป้ายแขวนราคา + ชื่อ + แบรนด์/ไซซ์
+// - ยังไม่ขาย: ป้ายสีส้มแสดงราคาทุน
+// - ขายแล้ว:   ป้ายสีเขียวแสดงกำไร (แดงถ้าขาดทุน) และรูป/ชื่อจางลง
+// เมื่อกดการ์ด จะเรียก onClick (parent จะเปิดหน้าต่างรายละเอียด)
 
 import { thb } from "../../lib/helpers";
 import { safeImg } from "../../lib/useShirts";
+import Icon from "../Icon";
 
 export default function StockRow({ item, onClick }) {
   const profit = (item.sell || 0) - (item.cost || 0);
   const isSold = item.status === "ขายไปแล้ว";
+  const img = safeImg(item.img);
+  const sub = [item.brand, item.size].filter(Boolean).join(" · ");
 
   return (
-    <div
-      className={"srow" + (isSold ? " sold" : "")}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onClick())}
-    >
-      <div className="sthumb">
-        {safeImg(item.img) && (
+    <button className={"tile" + (isSold ? " sold" : "")} onClick={onClick}>
+      <div className="tile-img">
+        {img ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={safeImg(item.img)} alt={item.name} />
+          <img src={img} alt="" loading="lazy" />
+        ) : (
+          <Icon name="shirt" size={40} strokeWidth={1.5} />
+        )}
+        {isSold ? (
+          <span className={"ptag " + (profit >= 0 ? "sold" : "loss")}>
+            {profit >= 0 ? "+" : ""}
+            {thb(profit)}
+          </span>
+        ) : (
+          <span className="ptag">{thb(item.cost)}</span>
         )}
       </div>
-
-      <div className="sbody">
-        <div className="sname">{item.name || "ไม่มีชื่อ"}</div>
-        <div className="ssub">
-          {[item.brand, item.size, item.color].filter(Boolean).join(" · ") || "—"}
-        </div>
-        <div className="smoney">
-          <div className="mi">
-            <div className="ml">ทุน</div>
-            <div className="mv">{thb(item.cost)}</div>
-          </div>
-          {isSold && (
-            <div className="mi">
-              <div className="ml">ขายได้</div>
-              <div className="mv">{thb(item.sell)}</div>
-            </div>
-          )}
-          {isSold && (
-            <div className="mi">
-              <div className="ml">กำไร</div>
-              <div className={"mv " + (profit >= 0 ? "g" : "r")}>
-                {profit >= 0 ? "+" : ""}
-                {thb(profit)}
-              </div>
-            </div>
-          )}
+      <div className="tile-body">
+        <div className="tile-name">{item.name || "ไม่มีชื่อ"}</div>
+        <div className="tile-sub">
+          {[sub, isSold ? "ขายแล้ว" : ""].filter(Boolean).join(" · ") || "ไม่ระบุแบรนด์"}
         </div>
       </div>
-
-      <div className="sdot-wrap">
-        <div className="sdotl">{isSold ? "ขายแล้ว" : "มีอยู่"}</div>
-      </div>
-    </div>
+    </button>
   );
 }

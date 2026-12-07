@@ -1,22 +1,26 @@
 // components/stock/StockList.js
 //
-// แสดงรายการเสื้อทั้งหมด (ที่กรอง/เรียงแล้ว) ทีละแถวด้วย StockRow
-// ถ้าไม่มีรายการเลย จะแสดงข้อความว่างแทน
+// ตารางรูปเสื้อ (2 คอลัมน์บนมือถือ ขยายเป็น 3-5 คอลัมน์บนจอกว้าง)
+// ถ้าไม่มีรายการ จะแสดงข้อความว่างแทน
 
 import StockRow from "./StockRow";
+import Icon from "../Icon";
 
-export default function StockList({ items, onSelectItem }) {
+export default function StockList({ items, onSelectItem, isFiltered }) {
   if (items.length === 0) {
     return (
       <div className="empty">
-        ยังไม่มีรายการ
-        <small>กด &quot;เพิ่มรายการ&quot; ที่แถบด้านบนเพื่อเริ่มต้น</small>
+        <Icon name="shirt" size={40} strokeWidth={1.5} />
+        {isFiltered ? "ไม่พบรายการที่ตรงกับตัวกรอง" : "ยังไม่มีรายการ"}
+        <small>
+          {isFiltered ? "ลองเปลี่ยนคำค้นหาหรือตัวกรอง" : 'กด "เพิ่ม" เพื่อบันทึกเสื้อตัวแรก'}
+        </small>
       </div>
     );
   }
 
   return (
-    <div className="slist">
+    <div className="grid">
       {items.map((item) => (
         <StockRow key={item.id} item={item} onClick={() => onSelectItem(item.id)} />
       ))}

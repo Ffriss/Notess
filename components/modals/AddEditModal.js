@@ -7,6 +7,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Icon from "../Icon";
 
 const emptyForm = {
   name: "",
@@ -144,8 +145,8 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
         <div className="hdl"></div>
         <div className="shh">
           <span className="sht">{editingItem ? "แก้ไขเสื้อ" : "เพิ่มเสื้อใหม่"}</span>
-          <button className="xbtn" onClick={onClose}>
-            ปิด
+          <button className="icon-btn" onClick={onClose} aria-label="ปิด">
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -156,7 +157,10 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imgData} alt="" />
             ) : (
-              <div className="imghint">แตะเพื่อเพิ่มรูปเสื้อ</div>
+              <div className="imghint">
+                <Icon name="image" size={28} strokeWidth={1.5} />
+                แตะเพื่อเพิ่มรูปเสื้อ
+              </div>
             )}
           </label>
           <input
@@ -170,17 +174,25 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
           {/* เลือกสถานะ */}
           <div className="field-label">สถานะ</div>
           <div className="strow">
-            <div
-              className={"sp" + (form.status === "มีอยู่" ? " gh" : "")}
-              onClick={() => updateField("status", "มีอยู่")}
-            >
-              มีอยู่
-            </div>
-            <div
-              className={"sp" + (form.status === "ขายไปแล้ว" ? " rs" : "")}
-              onClick={() => updateField("status", "ขายไปแล้ว")}
-            >
-              ขายไปแล้ว
+            <div className="seg" role="radiogroup" aria-label="สถานะ">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={form.status === "มีอยู่"}
+                className={form.status === "มีอยู่" ? "on have" : ""}
+                onClick={() => updateField("status", "มีอยู่")}
+              >
+                มีอยู่
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={form.status === "ขายไปแล้ว"}
+                className={form.status === "ขายไปแล้ว" ? "on sold" : ""}
+                onClick={() => updateField("status", "ขายไปแล้ว")}
+              >
+                ขายไปแล้ว
+              </button>
             </div>
           </div>
 
@@ -294,6 +306,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
           </div>
 
           <button className="savebtn" onClick={handleSave}>
+            <Icon name="check" size={18} />
             บันทึก
           </button>
         </div>

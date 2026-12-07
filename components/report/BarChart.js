@@ -1,85 +1,45 @@
 // components/report/BarChart.js
 //
-// กราฟแท่งแสดง กำไร/ทุน รายเดือน (ย้อนหลังสูงสุด 10 เดือน)
-// วาดด้วย <div> ธรรมดา + CSS width% ไม่ได้ใช้ library กราฟ เพื่อให้โค้ดเข้าใจง่าย
+// กราฟแท่งแนวนอนแสดงกำไรรายเดือน (ย้อนหลังสูงสุด 12 เดือน ใหม่สุดอยู่บน)
+// วาดด้วย <div> + CSS width% ไม่ได้ใช้ library กราฟ
+// เดือนที่เลือกอยู่จะเป็นสีน้ำเงินเข้ม แตะแท่งเพื่อเลือกเดือนนั้น
 
 import { thb, mkLabel } from "../../lib/helpers";
 
 export default function BarChart({ byMonthSold, selectedMonth, onSelectMonth }) {
-  const months = Object.keys(byMonthSold).sort().reverse();
-
+  const months = Object.keys(byMonthSold).sort().reverse().slice(0, 12);
   if (months.length === 0) return null;
 
-  // หาค่าสูงสุด (ทั้งกำไรและทุน) เพื่อใช้คำนวณความยาวแท่งเป็น %
-  const maxValue = Math.max(
-    ...months.map((mk) =>
-      Math.max(byMonthSold[mk].rev - byMonthSold[mk].cost, byMonthSold[mk].cost)
-    ),
-    1
-  );
-
-  // แสดงย้อนหลังแค่ 10 เดือนล่าสุด และเรียงจากเก่าไปใหม่ในกราฟ
-  const monthsToShow = months.slice(0, 10).reverse();
+  const profits = months.map((mk) => byMonthSold[mk].rev - byMonthSold[mk].cost);
+  const maxAbs = Math.max(...profits.map((p) => Math.abs(p)), 1);
 
   return (
-    <div className="chart-sect">
-      <div className="ct">กำไร / ทุน รายเดือน (ภาพรวม)</div>
-      <div className="legend">
-        <div className="li">
-          <div className="ld" style={{ background: "var(--g)" }}></div>
-          กำไร
-        </div>
-        <div className="li">
-          <div
-            className="ld"
-            style={{ background: "var(--b-bg)", border: "1px solid var(--bd)" }}
-          ></div>
-          ทุน
-        </div>
-      </div>
-
+    <section className="card chart-sect">
+      <h2 className="section-title">กำไรรายเดือน</h2>
       <div className="bar-chart">
-        {monthsToShow.map((mk) => {
-          const d = byMonthSold[mk];
-          const profit = d.rev - d.cost;
-          const profitWidth = Math.max(Math.round((profit / maxValue) * 100), 2);
-          const costWidth = Math.max(Math.round((d.cost / maxValue) * 100), 2);
+        {months.map((mk, i) => {
+          const profit = profits[i];
+          const width = Math.max(Math.round((Math.abs(profit) / maxAbs) * 100), 2);
           const isActive = selectedMonth === mk;
-
           return (
-            <div
+            <button
               key={mk}
-              className="br"
-              onClick={() => onSelectMonth(mk)}
-              style={{ cursor: "pointer", opacity: isActive ? 1 : 0.75 }}
+              className={"br" + (isActive ? " on" : "")}
+              aria-pressed={isActive}
+              onClick={() => onSelectMonth(isActive ? "all" : mk)}
             >
-              <div className="bm">{mkLabel(mk).replace(" ", "\n")}</div>
-              <div className="btrack">
-                <div
-                  className="bbar profit"
-                  style={{
-                    width: profitWidth + "%",
-                    boxShadow: isActive ? "0 0 0 2px var(--g)" : "none",
-                  }}
-                ></div>
-                <div
-                  className="bbar cost"
-                  style={{
-                    width: costWidth + "%",
-                    boxShadow: isActive ? "0 0 0 2px var(--b)" : "none",
-                  }}
-                ></div>
-              </div>
-              <div
-                className="bval"
-                style={{ color: profit >= 0 ? "var(--g)" : "var(--r)" }}
-              >
-                {thb(profit)}
-              </div>
-            </div>
+              <span className="bm">{mkLabel(mk)}</span>
+              <span className="btrack">
+                <span
+                  className={"bbar" + (profit < 0 ? " neg" : "")}
+                  style={{ width: width + "%", display: "block" }}
+                ></span>
+              </span>
+              <span className={"bval num" + (profit < 0 ? " neg" : "")}>{thb(profit)}</span>
+            </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

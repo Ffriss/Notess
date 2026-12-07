@@ -1,55 +1,55 @@
 // components/report/CalcItem.js
 //
-// แถวเดียวในเครื่องคำนวณกำไร (Calc Panel) กดที่แถวเพื่อเลือก/ยกเลิกเลือก
+// แถวเดียวในเครื่องคำนวณกำไร กดที่แถวเพื่อเลือก/ยกเลิกเลือก
 
 import { thb, fmtDate } from "../../lib/helpers";
 import { safeImg } from "../../lib/useShirts";
+import Icon from "../Icon";
 
 export default function CalcItem({ item, isSold, isSelected, onToggle }) {
   const profit = (item.sell || 0) - (item.cost || 0);
+  const img = safeImg(item.img);
   const subDate = isSold
-    ? `ขาย ${fmtDate(item.sellDate) || "—"}`
-    : `ซื้อ ${fmtDate(item.buyDate) || "—"}`;
+    ? `ขาย ${fmtDate(item.sellDate) || "-"}`
+    : `ซื้อ ${fmtDate(item.buyDate) || "-"}`;
 
   return (
-    <div
+    <button
       className={"calc-item" + (isSelected ? " sel" : "")}
+      aria-pressed={isSelected}
       onClick={() => onToggle(item.id)}
     >
-      <div className="calc-chk" aria-hidden="true"></div>
+      <span className="calc-chk">{isSelected && <Icon name="check" size={14} strokeWidth={3} />}</span>
 
-      <div className="ci-thumb">
-        {safeImg(item.img) && (
+      <span className="ci-thumb">
+        {img ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={safeImg(item.img)} alt={item.name} />
+          <img src={img} alt="" loading="lazy" />
+        ) : (
+          <Icon name="shirt" size={18} strokeWidth={1.5} />
         )}
-      </div>
+      </span>
 
-      <div className="ci-info">
-        <div className="ci-name">{item.name || "ไม่มีชื่อ"}</div>
-        <div className="ci-sub">
-          {[item.brand, item.size].filter(Boolean).join(" · ") || "—"} · {subDate}
-        </div>
-      </div>
+      <span className="ci-info">
+        <span className="ci-name" style={{ display: "block" }}>{item.name || "ไม่มีชื่อ"}</span>
+        <span className="ci-sub">
+          {[item.brand, item.size].filter(Boolean).join(" · ") || "ไม่ระบุแบรนด์"} · {subDate}
+        </span>
+      </span>
 
-      <div className="ci-money">
+      <span className="ci-money">
         {isSold ? (
           <>
-            <div className={"ci-profit " + (profit >= 0 ? "g" : "r")}>
+            <span className={"ci-profit " + (profit >= 0 ? "g" : "r")} style={{ display: "block" }}>
               {profit >= 0 ? "+" : ""}
               {thb(profit)}
-            </div>
-            <div className="ci-cost">ทุน {thb(item.cost)}</div>
+            </span>
+            <span className="ci-cost">ทุน {thb(item.cost)}</span>
           </>
         ) : (
-          <>
-            <div className="ci-profit">
-              ทุน {thb(item.cost)}
-            </div>
-            <div className="ci-cost">ซื้อ {fmtDate(item.buyDate) || "—"}</div>
-          </>
+          <span className="ci-profit">ทุน {thb(item.cost)}</span>
         )}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }

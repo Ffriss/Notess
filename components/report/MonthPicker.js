@@ -1,35 +1,29 @@
 // components/report/MonthPicker.js
 //
-// แถบปุ่มเลือกเดือน (pill) ด้านบนของหน้ารายงาน กด "ทั้งหมด" หรือเลือกเดือนใดเดือนหนึ่ง
+// แถบปุ่มแตะเลือกเดือนด้านบนของหน้ารายงาน: "ทุกเดือน" หรือเดือนใดเดือนหนึ่ง
 
 import { mkLabel } from "../../lib/helpers";
 
 export default function MonthPicker({ months, selectedMonth, onSelectMonth }) {
   return (
-    <div className="month-picker-wrap">
-      <div className="mp-head">
-        <span>เลือกเดือน</span>
-        <span className="calc-info">
-          {selectedMonth === "all" ? "ทั้งหมด" : mkLabel(selectedMonth)}
-        </span>
-      </div>
-      <div className="month-pills-scroll">
+    <div className="chips" role="group" aria-label="เลือกเดือน">
+      <button
+        className={"chip" + (selectedMonth === "all" ? " on" : "")}
+        aria-pressed={selectedMonth === "all"}
+        onClick={() => onSelectMonth("all")}
+      >
+        ทุกเดือน
+      </button>
+      {months.map((mk) => (
         <button
-          className={"mpill-btn all" + (selectedMonth === "all" ? " on" : "")}
-          onClick={() => onSelectMonth("all")}
+          key={mk}
+          className={"chip" + (selectedMonth === mk ? " on" : "")}
+          aria-pressed={selectedMonth === mk}
+          onClick={() => onSelectMonth(mk)}
         >
-          ทั้งหมด
+          {mkLabel(mk)}
         </button>
-        {months.map((mk) => (
-          <button
-            key={mk}
-            className={"mpill-btn" + (selectedMonth === mk ? " on" : "")}
-            onClick={() => onSelectMonth(mk)}
-          >
-            {mkLabel(mk)}
-          </button>
-        ))}
-      </div>
+      ))}
     </div>
   );
 }
