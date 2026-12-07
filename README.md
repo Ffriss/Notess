@@ -1,12 +1,10 @@
-# THRIFT LEDGER — บันทึกเสื้อมือสอง (Next.js + Supabase)
+# Notes — บันทึกเสื้อ(Next.js + Supabase)
 
-แอปบันทึกซื้อ-ขายเสื้อมือสอง แปลงจากไฟล์ HTML ไฟล์เดียวมาเป็นโปรเจกต์ Next.js
-ที่แยกเป็น component ย่อยๆ อ่านง่าย พร้อมคอมเมนต์อธิบายทุกไฟล์
 
 ## โครงสร้างโปรเจกต์
 
 ```
-thrift-ledger/
+Notes/
 ├─ app/
 │  ├─ layout.js          ← โครงหลักของทุกหน้า
 │  ├─ page.js             ← หน้าแรก ตัวประสานทุก component เข้าด้วยกัน
@@ -37,21 +35,8 @@ thrift-ledger/
 │  └─ reportUtils.js         ← จัดกลุ่มข้อมูลตามเดือนสำหรับหน้ารายงาน
 ├─ supabase/
 │  └─ schema.sql             ← SQL สร้างตาราง + สิทธิ์การเข้าถึง
-├─ .env.local.example
 └─ package.json
 ```
-
-**ฟีเจอร์ใหม่ที่เพิ่มให้:** ในหน้า "สต็อก" ตอนนี้มี dropdown กรองตามแบรนด์
-(เช่น Quiksilver, Billabong) นอกเหนือจากช่องค้นหาเดิม — รายชื่อแบรนด์ใน
-dropdown จะถูกดึงมาจากข้อมูลจริงในระบบโดยอัตโนมัติ (ดูโค้ดที่
-`components/stock/FilterBar.js` และ `components/StockPage.js`)
-
-**การเปลี่ยนแปลงจากเวอร์ชัน HTML เดิม:** เดิมแอปเก็บ Supabase URL/Key ไว้ใน
-localStorage ของเบราว์เซอร์ (ต้องตั้งค่าทุกเครื่อง) เวอร์ชัน Next.js นี้เปลี่ยนมาใช้
-"environment variables" แทน ซึ่งเป็นวิธีมาตรฐานของ Next.js/Vercel ตั้งค่าครั้งเดียว
-ใช้ได้กับทุกคนที่เข้าเว็บ ไม่ต้องมีหน้าต่างตั้งค่าอีกต่อไป
-
----
 
 ## ขั้นตอนที่ 1: ตั้งค่า Supabase (backend)
 
@@ -73,9 +58,8 @@ localStorage ของเบราว์เซอร์ (ต้องตั้�
 # 1. ติดตั้ง dependencies
 npm install
 
-# 2. สร้างไฟล์ .env.local จากตัวอย่าง
-cp .env.local.example .env.local
-# แล้วเปิดไฟล์ .env.local ขึ้นมาใส่ค่า URL และ anon key ที่คัดลอกไว้จากขั้นตอนที่ 1
+# 2. สร้างไฟล์ .env.local
+ใส่ URL และ anon key ที่คัดลอกไว้จากขั้นตอนที่ 1
 
 # 3. รันเซิร์ฟเวอร์สำหรับพัฒนา
 npm run dev
