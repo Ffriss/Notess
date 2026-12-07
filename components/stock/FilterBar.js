@@ -25,7 +25,8 @@ export default function FilterBar({
       <input
         className="finput"
         type="text"
-        placeholder=""
+        placeholder="ค้นหา ชื่อ แบรนด์ สี"
+        maxLength={100}
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
       />
@@ -62,8 +63,8 @@ export default function FilterBar({
       >
         <option value="newest">ใหม่สุด</option>
         <option value="oldest">เก่าสุด</option>
-        <option value="pd">กำไร ↓</option>
-        <option value="ca">ทุน ↑</option>
+        <option value="pd">กำไรมากสุด</option>
+        <option value="ca">ทุนน้อยสุด</option>
       </select>
     </div>
   );

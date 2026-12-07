@@ -3,6 +3,7 @@
 // แถวเดียวในเครื่องคำนวณกำไร (Calc Panel) กดที่แถวเพื่อเลือก/ยกเลิกเลือก
 
 import { thb, fmtDate } from "../../lib/helpers";
+import { safeImg } from "../../lib/useShirts";
 
 export default function CalcItem({ item, isSold, isSelected, onToggle }) {
   const profit = (item.sell || 0) - (item.cost || 0);
@@ -15,14 +16,12 @@ export default function CalcItem({ item, isSold, isSelected, onToggle }) {
       className={"calc-item" + (isSelected ? " sel" : "")}
       onClick={() => onToggle(item.id)}
     >
-      <div className="calc-chk">{isSelected ? "✓" : ""}</div>
+      <div className="calc-chk" aria-hidden="true"></div>
 
       <div className="ci-thumb">
-        {item.img ? (
+        {safeImg(item.img) && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.img} alt={item.name} />
-        ) : (
-          <div style={{ fontSize: 16, opacity: 0.3 }}>👕</div>
+          <img src={safeImg(item.img)} alt={item.name} />
         )}
       </div>
 
@@ -44,7 +43,7 @@ export default function CalcItem({ item, isSold, isSelected, onToggle }) {
           </>
         ) : (
           <>
-            <div className="ci-profit" style={{ color: "var(--a)" }}>
+            <div className="ci-profit">
               ทุน {thb(item.cost)}
             </div>
             <div className="ci-cost">ซื้อ {fmtDate(item.buyDate) || "—"}</div>

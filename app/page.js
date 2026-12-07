@@ -1,19 +1,23 @@
 // app/page.js
 //
 // นี่คือ "หน้าแรก" ของแอป (Next.js จะโหลดไฟล์นี้เป็นหน้า / อัตโนมัติ)
-// หน้าที่ของไฟล์นี้คือเป็น "ตัวประสาน" (orchestrator) ระหว่าง:
-//   - useShirts()  -> ข้อมูลเสื้อทั้งหมด + ฟังก์ชันเพิ่ม/แก้/ลบ
-//   - Navbar        -> สลับหน้า สต็อก/รายงาน + ปุ่มเพิ่ม
+//
+// ขั้นแรกเช็กก่อนว่าล็อกอินหรือยัง (useAuth)
+//   - ยังไม่ล็อกอิน -> แสดง LoginPage
+//   - ล็อกอินแล้ว   -> แสดง Ledger (ตัวแอปจริง)
+//
+// Ledger เป็น "ตัวประสาน" (orchestrator) ระหว่าง:
+//   - useShirts()  -> ข้อมูลเสื้อของผู้ใช้คนนี้ + ฟังก์ชันเพิ่ม/แก้/ลบ
+//   - Navbar        -> สลับหน้า สต็อก/รายงาน + ปุ่มเพิ่ม + ออกจากระบบ
 //   - StockPage / ReportPage -> เนื้อหาหลักของแต่ละหน้า
 //   - AddEditModal / DetailModal -> หน้าต่างป๊อปอัป
-//
-// state ที่เก็บไว้ตรงนี้คือ "อะไรกำลังเปิดอยู่" เท่านั้น (หน้าไหน, modal ไหน,
-// กำลังดู/แก้ไขตัวไหน) ส่วนข้อมูลจริงอยู่ใน useShirts() ทั้งหมด
 
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "../lib/useAuth";
 import { useShirts } from "../lib/useShirts";
+import LoginPage from "../components/LoginPage";
 import Navbar from "../components/Navbar";
 import StockPage from "../components/StockPage";
 import ReportPage from "../components/ReportPage";
@@ -21,6 +25,16 @@ import AddEditModal from "../components/modals/AddEditModal";
 import DetailModal from "../components/modals/DetailModal";
 
 export default function Home() {
+  const { session, ready, signOut } = useAuth();
+
+  if (!ready) return <div className="loading-bar"></div>;
+  if (!session) return <LoginPage />;
+
+  // key = user id: ถ้าสลับบัญชี ข้อมูลของบัญชีเก่าจะถูกล้างทิ้งทั้งหมด
+  return <Ledger key={session.user.id} email={session.user.email} onSignOut={signOut} />;
+}
+
+function Ledger({ email, onSignOut }) {
   const { items, loading, error, addItem, updateItem, deleteItem, toggleStatus } =
     useShirts();
 
@@ -61,23 +75,16 @@ export default function Home() {
     <>
       {loading && <div className="loading-bar"></div>}
 
-      <Navbar page={page} onChangePage={setPage} onOpenAdd={openAddModal} />
+      <Navbar
+        page={page}
+        onChangePage={setPage}
+        onOpenAdd={openAddModal}
+        email={email}
+        onSignOut={onSignOut}
+      />
 
-      {error && (
-        <div
-          style={{
-            margin: 12,
-            padding: 12,
-            background: "var(--r-bg)",
-            color: "var(--r)",
-            borderRadius: "var(--rs)",
-            fontSize: 13,
-          }}
-        >
-          ⚠️ {error} — ตรวจสอบว่าตั้งค่า NEXT_PUBLIC_SUPABASE_URL และ
-          NEXT_PUBLIC_SUPABASE_ANON_KEY ใน .env.local ถูกต้องหรือยัง
-        </div>
-      )}
+      {/* ไม่แสดงรายละเอียดทางเทคนิคให้ผู้ใช้เห็น (รายละเอียดอยู่ใน console) */}
+      {error && <div className="banner-err">{error}</div>}
 
       {page === "stock" ? (
         <StockPage items={items} onSelectItem={setSelectedItemId} />

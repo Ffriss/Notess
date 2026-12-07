@@ -24,12 +24,20 @@ const emptyForm = {
 
 // ย่อรูปให้เล็กลงก่อนเก็บ (กว้าง/สูงไม่เกิน 800px) แล้วแปลงเป็น base64
 // เพื่อไม่ให้ไฟล์ใหญ่เกินไปตอนเก็บลงฐานข้อมูล
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // ไฟล์รูปต้นฉบับไม่เกิน 15 MB
+
 function resizeImageToBase64(file) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("not an image"));
+    };
     img.onload = () => {
+      URL.revokeObjectURL(url);
       const maxSize = 800;
       let w = img.width;
       let h = img.height;
@@ -43,7 +51,7 @@ function resizeImageToBase64(file) {
       ctx.drawImage(img, 0, 0, w, h);
       resolve(canvas.toDataURL("image/jpeg", 0.75));
     };
-    img.src = URL.createObjectURL(file);
+    img.src = url;
   });
 }
 
@@ -83,9 +91,23 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
 
   async function handleImageChange(e) {
     const file = e.target.files[0];
+    e.target.value = ""; // ให้เลือกไฟล์เดิมซ้ำได้
     if (!file) return;
-    const base64 = await resizeImageToBase64(file);
-    setImgData(base64);
+    if (!file.type.startsWith("image/")) {
+      alert("เลือกได้เฉพาะไฟล์รูปภาพ");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      alert("ไฟล์รูปใหญ่เกิน 15 MB");
+      return;
+    }
+    try {
+      // วาดลง canvas แล้วแปลงเป็น JPEG ใหม่: ตัดข้อมูลแฝงในไฟล์ (เช่น พิกัด GPS) ทิ้งไปด้วย
+      const base64 = await resizeImageToBase64(file);
+      setImgData(base64);
+    } catch {
+      alert("เปิดไฟล์รูปนี้ไม่ได้");
+    }
   }
 
   function handleBackdropClick(e) {
@@ -123,7 +145,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
         <div className="shh">
           <span className="sht">{editingItem ? "แก้ไขเสื้อ" : "เพิ่มเสื้อใหม่"}</span>
           <button className="xbtn" onClick={onClose}>
-            ✕
+            ปิด
           </button>
         </div>
 
@@ -134,36 +156,31 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imgData} alt="" />
             ) : (
-              <div className="imghint">
-                <div style={{ fontSize: 30, opacity: 0.4 }}>📷</div>
-                <span>แตะเพื่อเพิ่มรูปเสื้อ</span>
-              </div>
+              <div className="imghint">แตะเพื่อเพิ่มรูปเสื้อ</div>
             )}
           </label>
           <input
             id="img-in"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/heic"
             style={{ display: "none" }}
             onChange={handleImageChange}
           />
 
           {/* เลือกสถานะ */}
-          <div style={{ fontSize: 11, color: "var(--tx3)", marginBottom: 7, fontWeight: 500 }}>
-            สถานะ
-          </div>
+          <div className="field-label">สถานะ</div>
           <div className="strow">
             <div
               className={"sp" + (form.status === "มีอยู่" ? " gh" : "")}
               onClick={() => updateField("status", "มีอยู่")}
             >
-               มีอยู่
+              มีอยู่
             </div>
             <div
               className={"sp" + (form.status === "ขายไปแล้ว" ? " rs" : "")}
               onClick={() => updateField("status", "ขายไปแล้ว")}
             >
-               ขายไปแล้ว
+              ขายไปแล้ว
             </div>
           </div>
 
@@ -172,6 +189,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
             <input
               type="text"
               placeholder="เช่น เสื้อยืด Vintage สีดำ"
+              maxLength={200}
               value={form.name}
               onChange={(e) => updateField("name", e.target.value)}
             />
@@ -183,6 +201,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               <input
                 type="text"
                 placeholder="Quiksilver, Billabong..."
+                maxLength={100}
                 value={form.brand}
                 onChange={(e) => updateField("brand", e.target.value)}
               />
@@ -205,6 +224,8 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               <input
                 type="number"
                 min="0"
+                max="100000000"
+                inputMode="decimal"
                 placeholder="0"
                 value={form.cost}
                 onChange={(e) => updateField("cost", e.target.value)}
@@ -217,6 +238,8 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               <input
                 type="number"
                 min="0"
+                max="100000000"
+                inputMode="decimal"
                 placeholder="0"
                 value={form.sell}
                 onChange={(e) => updateField("sell", e.target.value)}
@@ -243,6 +266,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               <input
                 type="text"
                 placeholder="ตลาดนัด, IG..."
+                maxLength={100}
                 value={form.source}
                 onChange={(e) => updateField("source", e.target.value)}
               />
@@ -252,6 +276,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
               <input
                 type="text"
                 placeholder="ดำ, ขาว..."
+                maxLength={50}
                 value={form.color}
                 onChange={(e) => updateField("color", e.target.value)}
               />
@@ -262,13 +287,14 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
             <label>หมายเหตุ</label>
             <textarea
               placeholder="บันทึกเพิ่มเติม..."
+              maxLength={2000}
               value={form.notes}
               onChange={(e) => updateField("notes", e.target.value)}
             />
           </div>
 
           <button className="savebtn" onClick={handleSave}>
-            💾 บันทึก
+            บันทึก
           </button>
         </div>
       </div>
