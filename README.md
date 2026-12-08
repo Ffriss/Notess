@@ -62,7 +62,6 @@ Notes/
 1. สมัคร/เข้าสู่ระบบที่ [supabase.com](https://supabase.com/) แล้วกด **New Project**
 2. ไปที่ **SQL Editor** แล้วรันไฟล์ตามกรณี
    - **โปรเจกต์ใหม่:** คัดลอก `supabase/schema.sql` ทั้งไฟล์ไปรัน
-   - **มีฐานข้อมูลเวอร์ชันเก่าอยู่แล้ว (ยังไม่มีระบบ login):** สมัครบัญชีผ่านหน้าเว็บก่อน แล้วแก้ `YOUR_EMAIL_HERE` ใน `supabase/migrations/001_auth_per_user.sql` เป็นอีเมลของคุณ แล้วรันทั้งไฟล์ ข้อมูลเดิมทั้งหมดจะกลายเป็นของบัญชีนั้น (ไฟล์นี้รันซ้ำได้) **อย่า commit ไฟล์นี้หลังใส่อีเมลแล้ว**
 3. ไปที่ **Authentication** แล้วตั้งค่า
    - **Sign In / Providers → Email:** Minimum password length = 8 (ให้ตรงกับในแอป)
    - **URL Configuration → Site URL:** ใส่โดเมนเว็บจริง เช่น `https://xxx.vercel.app` (ลิงก์ยืนยันอีเมลจะพากลับมาที่นี่)
