@@ -17,6 +17,13 @@ const anuphan = Anuphan({
 export const metadata = {
   title: "Notess - บันทึกเสื้อมือสอง",
   description: "แอปบันทึกซื้อ-ขายเสื้อมือสอง",
+  applicationName: "Notess",
+  // สำหรับ iPhone ตอนกด "เพิ่มไปยังหน้าจอโฮม": เปิดแบบเต็มจอ และใช้ชื่อสั้นใต้ไอคอน
+  appleWebApp: {
+    capable: true,
+    title: "Notess",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport = {
