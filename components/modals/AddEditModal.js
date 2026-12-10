@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Icon from "../Icon";
 
 const emptyForm = {
@@ -59,10 +59,14 @@ function resizeImageToBase64(file) {
 export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit }) {
   const [form, setForm] = useState(emptyForm);
   const [imgData, setImgData] = useState(null); // รูปใหม่ที่เพิ่งเลือก (base64)
+  const [saving, setSaving] = useState(false); // ใช้แสดงผลปุ่ม
+  const savingRef = useRef(false); // กันกดซ้ำจริง (state อัปเดตไม่ทันถ้ากดรัวๆ)
 
   // ทุกครั้งที่เปิด modal ใหม่ ให้เติมข้อมูลฟอร์มตามโหมด (เพิ่ม/แก้ไข)
   useEffect(() => {
     if (!isOpen) return;
+    setSaving(false);
+    savingRef.current = false;
     if (editingItem) {
       setForm({
         name: editingItem.name || "",
@@ -116,6 +120,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
   }
 
   async function handleSave() {
+    if (savingRef.current) return;
     const name = form.name.trim();
     if (!name) {
       alert("กรุณาใส่ชื่อเสื้อ");
@@ -135,8 +140,16 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
       status: form.status,
       img: imgData,
     };
-    await onSubmit(data, editingItem ? editingItem.id : null);
-    onClose();
+    savingRef.current = true;
+    setSaving(true);
+    let ok = false;
+    try {
+      ok = await onSubmit(data, editingItem ? editingItem.id : null);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+    if (ok) onClose(); // บันทึกไม่สำเร็จ = ฟอร์มยังเปิดอยู่ ข้อมูลที่กรอกไม่หาย
   }
 
   return (
@@ -166,7 +179,7 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
           <input
             id="img-in"
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic"
+            accept="image/jpeg,image/png,image/webp"
             style={{ display: "none" }}
             onChange={handleImageChange}
           />
@@ -305,9 +318,9 @@ export default function AddEditModal({ isOpen, editingItem, onClose, onSubmit })
             />
           </div>
 
-          <button className="savebtn" onClick={handleSave}>
+          <button className="savebtn" onClick={handleSave} disabled={saving}>
             <Icon name="check" size={18} />
-            บันทึก
+            {saving ? "กำลังบันทึก…" : "บันทึก"}
           </button>
         </div>
       </div>

@@ -63,11 +63,25 @@ function Ledger({ email, onSignOut }) {
     setEditingItem(null);
   }
 
+  // คืนค่า true ถ้าบันทึกสำเร็จ (ฟอร์มจะปิดเฉพาะตอนสำเร็จ ข้อมูลที่กรอกจะไม่หาย)
   async function handleSubmitForm(data, editId) {
-    if (editId) {
-      await updateItem(editId, data);
+    if (editId) return await updateItem(editId, data);
+    return !!(await addItem(data));
+  }
+
+  // เปลี่ยนเป็น "ขายไปแล้ว" -> เปิดฟอร์มแก้ไขให้กรอกราคาขาย (วันที่ขายใส่วันนี้ให้)
+  // เปลี่ยนกลับเป็น "มีอยู่" -> สลับทันที
+  function handleToggleStatus(id) {
+    const item = items.find((x) => x.id === id);
+    if (!item) return;
+    if (item.status === "มีอยู่") {
+      openEditModal({
+        ...item,
+        status: "ขายไปแล้ว",
+        sellDate: item.sellDate || new Date().toISOString().split("T")[0],
+      });
     } else {
-      await addItem(data);
+      toggleStatus(id);
     }
   }
 
@@ -105,7 +119,7 @@ function Ledger({ email, onSignOut }) {
         onClose={() => setSelectedItemId(null)}
         onEdit={openEditModal}
         onDelete={deleteItem}
-        onToggleStatus={toggleStatus}
+        onToggleStatus={handleToggleStatus}
       />
     </>
   );
