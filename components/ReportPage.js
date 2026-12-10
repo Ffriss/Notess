@@ -23,14 +23,18 @@ export default function ReportPage({ items }) {
   const [calcTab, setCalcTab] = useState("sold");
   const [selected, setSelected] = useState(new Set());
 
-  const { byMonthSold, monthSold, monthHave } = useMemo(
+  const { byMonthSold, byMonthHave, monthSold, monthHave } = useMemo(
     () => getMonthLists(items, selectedMonth),
     [items, selectedMonth]
   );
 
+  // เดือนที่มีของขายแล้ว หรือมีของที่ซื้อเข้ามา (ยังไม่ขาย) อย่างใดอย่างหนึ่ง
   const months = useMemo(
-    () => Object.keys(byMonthSold).sort().reverse(),
-    [byMonthSold]
+    () =>
+      Array.from(new Set([...Object.keys(byMonthSold), ...Object.keys(byMonthHave)]))
+        .sort()
+        .reverse(),
+    [byMonthSold, byMonthHave]
   );
 
   function handleSelectMonth(mk) {
