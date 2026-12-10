@@ -35,7 +35,11 @@ export default function LoginPage() {
   // นับถอยหลังตอนถูกล็อก
   useEffect(() => {
     if (lockedUntil <= Date.now()) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      if (n >= lockedUntil) clearInterval(t); // หมดเวลาล็อกแล้ว หยุดนับ
+    }, 1000);
     return () => clearInterval(t);
   }, [lockedUntil]);
 
